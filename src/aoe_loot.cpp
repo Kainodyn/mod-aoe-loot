@@ -19,6 +19,7 @@
 #include "DatabaseEnv.h"
 #include "Item.h"
 #include "ObjectMgr.h"
+#include "PlayerbotMgr.h"
 #include "World.h"
 #include <algorithm>
 #include <limits>
@@ -435,7 +436,7 @@ namespace
 
 void AOELootPlayer::OnPlayerLogin(Player* player)
 {
-    if (!player)
+    if (!player || sPlayerbotsMgr.GetPlayerbotAI(player))
         return;
 
     if (sConfigMgr->GetOption<bool>("AOELoot.Enable", true) && sConfigMgr->GetOption<bool>("AOELoot.Message", true))
@@ -463,6 +464,9 @@ bool AOELootServer::CanPacketReceive(WorldSession* session, WorldPacket const& p
 
     Player* player = session->GetPlayer();
     if (!player)
+        return true;
+
+    if (sPlayerbotsMgr.GetPlayerbotAI(player))
         return true;
 
     if (opcode == CMSG_LOOT_RELEASE)
